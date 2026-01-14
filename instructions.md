@@ -1,0 +1,10 @@
+- Top level goal: build an application that has the ability to automate long-term investment strategies.
+  - Assume the Charles Schwab Developer API is the API that will be used.
+  - Create the ability to set up Dollar Cost Averaging at the symbol Grain across time:
+    - This means that if the user allocates Y dollars to invest in symbol X, if Y isn't enough to cover the cost of symbol X at time Y, then Y "rolls over" to the next investment date (at which point you would have 2Y to buy symbol X).
+  - Use Docker as the outer-most layer:
+    - Use postgres as the DB.
+    - Use Python as the language.
+      - Use polars if you need a dataframe-esque library.
+    - Don't worry about building a front-end/UI at all to start, make sure the functionality is working before even starting that.
+    - The application should effectively be a wrapper around various cron schedules:

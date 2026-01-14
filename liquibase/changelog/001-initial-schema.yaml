@@ -1,0 +1,173 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-accounts
+      author: investment-automation
+      changes:
+        - createTable:
+            tableName: accounts
+            columns:
+              - column:
+                  name: id
+                  type: serial
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: schwab_account_id
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: name
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 001-create-dca-configs
+      author: investment-automation
+      changes:
+        - createTable:
+            tableName: dca_configs
+            columns:
+              - column:
+                  name: id
+                  type: serial
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: account_id
+                  type: int
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_dca_configs_account
+                    references: accounts(id)
+              - column:
+                  name: symbol
+                  type: varchar(10)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: amount_per_period
+                  type: numeric(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: frequency
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: day_of_week
+                  type: int
+              - column:
+                  name: day_of_month
+                  type: int
+              - column:
+                  name: is_active
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: rollover_balance
+                  type: numeric(12,2)
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: dca_configs
+            indexName: ix_dca_configs_symbol
+            columns:
+              - column:
+                  name: symbol
+
+  - changeSet:
+      id: 001-create-investment-executions
+      author: investment-automation
+      changes:
+        - createTable:
+            tableName: investment_executions
+            columns:
+              - column:
+                  name: id
+                  type: serial
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: dca_config_id
+                  type: int
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_executions_dca_config
+                    references: dca_configs(id)
+              - column:
+                  name: scheduled_date
+                  type: timestamp
+                  constraints:
+                    nullable: false
+              - column:
+                  name: executed_at
+                  type: timestamp
+              - column:
+                  name: status
+                  type: varchar(20)
+                  defaultValue: pending
+                  constraints:
+                    nullable: false
+              - column:
+                  name: amount_available
+                  type: numeric(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: amount_invested
+                  type: numeric(12,2)
+              - column:
+                  name: shares_purchased
+                  type: numeric(12,6)
+              - column:
+                  name: price_per_share
+                  type: numeric(12,4)
+              - column:
+                  name: amount_rolled_over
+                  type: numeric(12,2)
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: order_id
+                  type: varchar(50)
+              - column:
+                  name: error_message
+                  type: text
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
